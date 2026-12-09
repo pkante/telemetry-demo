@@ -9,6 +9,7 @@ stream processors on Kubernetes. No real code or data: fake VINs, locations and 
 | Battery health | 5-minute average battery readings per car; flags unhealthy batteries | yes | not yet |
 | OTA status | Latest software update status per car and campaign | yes | not yet |
 | Diagnostics alerts | Flags cars reporting critical trouble codes | yes | not yet |
+| Cabin climate | Hourly cabin climate (HVAC) use per car; flags high climate load that drains range | yes | not yet |
 
 ## Layout
 
