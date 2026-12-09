@@ -35,6 +35,10 @@ object TelemetryEvents {
     StructField("dtc_code", StringType),
     StructField("severity", IntegerType),
     StructField("ecu", StringType),
+    // hvac
+    StructField("cabin_temp_c", DoubleType),
+    StructField("outside_temp_c", DoubleType),
+    StructField("hvac_kw", DoubleType),
     StructField(CorruptRecord, StringType)
   ))
 

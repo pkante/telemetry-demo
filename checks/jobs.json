@@ -8,6 +8,8 @@
     {"name": "ota_status", "package": "ota-status", "keys": ["vin", "campaign_id"],
      "legacy": "old-jobs/src/main/scala/com/demo/telemetry/jobs/OtaStatus.scala"},
     {"name": "diagnostics_alerts", "package": "diagnostics-alerts", "keys": ["vin", "dtc_code"],
-     "legacy": "old-jobs/src/main/scala/com/demo/telemetry/jobs/DiagnosticsAlerts.scala"}
+     "legacy": "old-jobs/src/main/scala/com/demo/telemetry/jobs/DiagnosticsAlerts.scala"},
+    {"name": "cabin_climate", "package": "cabin-climate", "keys": ["vin", "window_start"],
+     "legacy": "old-jobs/src/main/scala/com/demo/telemetry/jobs/CabinClimate.scala"}
   ]
 }
