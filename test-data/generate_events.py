@@ -8,7 +8,7 @@ tricky cases that a migration must handle exactly like the legacy jobs:
   * out-of-order events that are still on time
   * broken lines (truncated JSON, wrong types, missing/null required fields, blanks)
   * readings exactly on health thresholds and on 5-minute window boundaries
-  * event types no job consumes
+  * event types no job consumes, and old-format cabin climate events missing required fields
 
 Deterministic: same seed -> byte-identical output.
 """
@@ -118,7 +118,7 @@ for vin in VINS:
         e.update(dtc_code=code, severity=rng.choice([1, 1, 2, 2, 3, 3, 4, 5]), ecu=ecu)
         events.append(e)
 
-# Event types no job consumes.
+# Old-format cabin climate events (missing outside_temp_c / hvac_kw).
 for vin in rng.sample(VINS, 15):
     lat, lon = loc()
     e = base(vin, "hvac", BASE_TS + rng.randint(0, 6 * HOUR), lat, lon)
@@ -164,6 +164,54 @@ for etype, field in [("charging", "energy_kwh"), ("battery", "soh_pct"), ("diag"
 broken += ["", "   ", "not json at all", "{}"]
 for b in broken:
     lines.insert(rng.randint(0, len(lines)), b)
+
+# Cabin climate readings, generated with their own RNG so every event above stays identical.
+hrng = random.Random(SEED + 1)
+hcount = 0
+
+
+def next_hvac_id():
+    global hcount
+    hcount += 1
+    return f"evt-h{hcount:05d}"
+
+
+hvac = []
+for vin in hrng.sample(VINS, 25):
+    ts = BASE_TS + hrng.randint(0, 2 * HOUR)
+    lat, lon = round(hrng.uniform(33.0, 38.0), 6), round(hrng.uniform(-122.5, -117.0), 6)
+    outside = hrng.uniform(-18.0, 38.0)
+    for _ in range(hrng.randint(10, 30)):
+        lat, lon = round(lat + hrng.uniform(-0.01, 0.01), 6), round(lon + hrng.uniform(-0.01, 0.01), 6)
+        kw = round(hrng.uniform(0.3, 7.5), 2)
+        if hrng.random() < 0.04:
+            kw = 6.0  # exactly on the high-load threshold
+        cold = round(outside + hrng.uniform(-1.5, 1.5), 1)
+        if hrng.random() < 0.03:
+            cold = -10.0  # exactly on the cold threshold
+        e = {"event_id": next_hvac_id(), "vin": vin, "event_type": "hvac", "event_ts": ts,
+             "ingest_ts": ts + hrng.randint(200, 120_000), "lat": lat, "lon": lon,
+             "cabin_temp_c": round(hrng.uniform(16.0, 26.0), 1), "outside_temp_c": cold, "hvac_kw": kw}
+        hvac.append(e)
+        if hrng.random() < 0.05:
+            ts = ts - (ts % HOUR) + HOUR  # land exactly on an hour boundary
+        else:
+            ts += hrng.randint(60_000, 900_000)
+for e in hrng.sample(hvac, 25):
+    e["ingest_ts"] = e["event_ts"] + LATE_CUTOFF_MS + hrng.randint(1, 2 * HOUR)
+for e in hrng.sample(hvac, 4):
+    e["ingest_ts"] = e["event_ts"] + LATE_CUTOFF_MS
+hvac_lines = [json.dumps(e, separators=(",", ":")) for e in hvac]
+hvac_lines += hrng.sample(hvac_lines, 20)  # duplicate deliveries
+for field in ["hvac_kw", "outside_temp_c", "cabin_temp_c"]:
+    for _ in range(2):
+        e = dict(hrng.choice(hvac)); e["event_id"] = next_hvac_id(); e[field] = "n/a"
+        hvac_lines.append(json.dumps(e, separators=(",", ":")))
+for _ in range(2):
+    e = dict(hrng.choice(hvac)); e["event_id"] = next_hvac_id(); e.pop("hvac_kw")
+    hvac_lines.append(json.dumps(e, separators=(",", ":")))
+for line in hvac_lines:
+    lines.insert(hrng.randint(0, len(lines)), line)
 
 out = Path(__file__).with_name("events.jsonl")
 out.write_text("\n".join(lines) + "\n")

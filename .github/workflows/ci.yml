@@ -78,6 +78,17 @@ jobs:
         with: { workspaces: new-jobs }
       - run: python3 checks/privacy_scan.py
 
+  cost-performance:
+    name: Cost & performance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: new-jobs }
+      - name: New jobs are cheaper and no slower than the legacy Spark jobs
+        run: python3 checks/cost_performance.py
+
   protected-files:
     name: Protected files
     runs-on: ubuntu-latest
