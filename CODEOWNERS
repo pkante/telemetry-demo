@@ -1,0 +1,12 @@
+# Every change needs a code owner's approval before merge.
+*                           @pkante
+
+# Guardrails. Changes here also need the `protected-change-approved` label (see checks/protected_paths.py).
+/test-data/                 @pkante
+/checks/                    @pkante
+/old-jobs/                  @pkante
+/docs/MIGRATION_RULES.md    @pkante
+/docs/DEFINITION_OF_DONE.md @pkante
+/.github/                   @pkante
+/CODEOWNERS                 @pkante
+/AGENTS.md                  @pkante

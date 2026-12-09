@@ -1,0 +1,24 @@
+name: Deploy
+
+# Stand-in for the platform team's deployment pipeline: builds one container image per
+# migrated job on main. Pushing to a registry and rolling out to the cluster is out of scope
+# for this mock repo.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  images:
+    name: Build job images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build an image per migrated job
+        run: |
+          for dir in new-jobs/jobs/*/; do
+            job=$(basename "$dir")
+            echo "::group::$job"
+            docker build -f new-jobs/deploy/Dockerfile --build-arg JOB="$job" -t "telemetry/$job:${GITHUB_SHA::7}" new-jobs
+            echo "::endgroup::"
+          done

@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = ["crates/telemetry-core", "jobs/*"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+telemetry-core = { path = "crates/telemetry-core" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"

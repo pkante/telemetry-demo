@@ -1,0 +1,8 @@
+/out/
+new-jobs/target/
+old-jobs/target/
+old-jobs/project/target/
+old-jobs/project/project/
+.bsp/
+.idea/
+__pycache__/

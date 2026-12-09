@@ -1,0 +1,16 @@
+[package]
+name = "charging-sessions"
+description = "Totals energy and time for each charging session per car"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+telemetry-core.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

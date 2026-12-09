@@ -1,0 +1,13 @@
+{
+  "events": "test-data/events.jsonl",
+  "jobs": [
+    {"name": "charging_sessions", "package": "charging-sessions", "keys": ["vin", "session_id"],
+     "legacy": "old-jobs/src/main/scala/com/demo/telemetry/jobs/ChargingSessions.scala"},
+    {"name": "battery_health", "package": "battery-health", "keys": ["vin", "window_start"],
+     "legacy": "old-jobs/src/main/scala/com/demo/telemetry/jobs/BatteryHealth.scala"},
+    {"name": "ota_status", "package": "ota-status", "keys": ["vin", "campaign_id"],
+     "legacy": "old-jobs/src/main/scala/com/demo/telemetry/jobs/OtaStatus.scala"},
+    {"name": "diagnostics_alerts", "package": "diagnostics-alerts", "keys": ["vin", "dtc_code"],
+     "legacy": "old-jobs/src/main/scala/com/demo/telemetry/jobs/DiagnosticsAlerts.scala"}
+  ]
+}
