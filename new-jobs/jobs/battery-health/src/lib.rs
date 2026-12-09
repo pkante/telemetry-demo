@@ -29,20 +29,22 @@ pub struct BatteryWindow {
 }
 
 #[derive(Debug)]
-struct WindowState {
-    reading_count: i64,
-    sum_soh_pct: f64,
-    min_soh_pct: f64,
-    sum_soc_pct: f64,
-    max_cell_temp_c: f64,
-    /// (event_ts, event_id, lat, lon) of the latest reading; ties broken by event id.
-    last: (i64, String, f64, f64),
+struct Reading {
+    soh_pct: f64,
+    soc_pct: f64,
+    cell_temp_c: f64,
+    lat: f64,
+    lon: f64,
 }
+
+/// Readings of one window ordered by (event_ts, event_id), so sums are taken in the same
+/// order whatever the arrival order and the last entry is the latest reading.
+type WindowReadings = BTreeMap<(i64, String), Reading>;
 
 #[derive(Debug, Default)]
 pub struct BatteryHealth {
     dedup: Dedup,
-    windows: BTreeMap<(String, i64), WindowState>,
+    windows: BTreeMap<(String, i64), WindowReadings>,
 }
 
 impl Job for BatteryHealth {
@@ -63,48 +65,48 @@ impl Job for BatteryHealth {
         }
 
         let window_start = env.event_ts - env.event_ts.rem_euclid(WINDOW_MS);
-        let last = (env.event_ts, env.event_id.to_owned(), env.lat, env.lon);
-        let state = self
-            .windows
+        self.windows
             .entry((env.vin.to_owned(), window_start))
-            .or_insert_with(|| WindowState {
-                reading_count: 0,
-                sum_soh_pct: 0.0,
-                min_soh_pct: soh_pct,
-                sum_soc_pct: 0.0,
-                max_cell_temp_c: cell_temp_c,
-                last: last.clone(),
-            });
-        state.reading_count += 1;
-        state.sum_soh_pct += soh_pct;
-        state.min_soh_pct = state.min_soh_pct.min(soh_pct);
-        state.sum_soc_pct += soc_pct;
-        state.max_cell_temp_c = state.max_cell_temp_c.max(cell_temp_c);
-        if (last.0, &last.1) > (state.last.0, &state.last.1) {
-            state.last = last;
-        }
+            .or_default()
+            .insert(
+                (env.event_ts, env.event_id.to_owned()),
+                Reading {
+                    soh_pct,
+                    soc_pct,
+                    cell_temp_c,
+                    lat: env.lat,
+                    lon: env.lon,
+                },
+            );
     }
 
     fn finish(self) -> Vec<BatteryWindow> {
         self.windows
             .into_iter()
-            .map(|((vin, window_start), w)| {
-                let loc = CoarseLocation::new(w.last.2, w.last.3);
-                let count = w.reading_count as f64;
-                BatteryWindow {
+            .filter_map(|((vin, window_start), readings)| {
+                let (_, last) = readings.last_key_value()?;
+                let loc = CoarseLocation::new(last.lat, last.lon);
+                let count = readings.len() as f64;
+                let rs = readings.values();
+                let min_soh_pct = rs.clone().map(|r| r.soh_pct).fold(f64::INFINITY, f64::min);
+                let max_cell_temp_c = rs
+                    .clone()
+                    .map(|r| r.cell_temp_c)
+                    .fold(f64::NEG_INFINITY, f64::max);
+                Some(BatteryWindow {
                     vin,
                     window_start,
                     window_end: window_start + WINDOW_MS,
-                    reading_count: w.reading_count,
-                    avg_soh_pct: w.sum_soh_pct / count,
-                    min_soh_pct: w.min_soh_pct,
-                    avg_soc_pct: w.sum_soc_pct / count,
-                    max_cell_temp_c: w.max_cell_temp_c,
-                    unhealthy: w.min_soh_pct < MIN_HEALTHY_SOH_PCT
-                        || w.max_cell_temp_c >= MAX_SAFE_CELL_TEMP_C,
+                    reading_count: readings.len() as i64,
+                    avg_soh_pct: rs.clone().map(|r| r.soh_pct).sum::<f64>() / count,
+                    min_soh_pct,
+                    avg_soc_pct: rs.map(|r| r.soc_pct).sum::<f64>() / count,
+                    max_cell_temp_c,
+                    unhealthy: min_soh_pct < MIN_HEALTHY_SOH_PCT
+                        || max_cell_temp_c >= MAX_SAFE_CELL_TEMP_C,
                     lat: loc.lat,
                     lon: loc.lon,
-                }
+                })
             })
             .collect()
     }

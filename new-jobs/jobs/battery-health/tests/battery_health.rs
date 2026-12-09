@@ -131,6 +131,20 @@ fn result_does_not_depend_on_arrival_order() {
 }
 
 #[test]
+fn averages_are_bit_identical_in_any_arrival_order() {
+    let events = vec![
+        reading("e1", "V1", T0, 0.1, 0.1, 30.0),
+        reading("e2", "V1", T0 + 1_000, 0.2, 0.2, 30.0),
+        reading("e3", "V1", T0 + 2_000, 0.3, 0.3, 30.0),
+    ];
+    let mut reversed = events.clone();
+    reversed.reverse();
+    let (a, b) = (run(&events), run(&reversed));
+    assert_eq!(a[0]["avg_soh_pct"].as_f64(), b[0]["avg_soh_pct"].as_f64());
+    assert_eq!(a[0]["avg_soc_pct"].as_f64(), b[0]["avg_soc_pct"].as_f64());
+}
+
+#[test]
 fn location_is_coarse_and_taken_from_last_reading() {
     let out = run(&[
         healthy("e2", "V1", T0 + 2_000)
