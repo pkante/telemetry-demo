@@ -11,7 +11,7 @@ trait TelemetryJob {
 }
 
 object TelemetryJob {
-  val all: Seq[TelemetryJob] = Seq(ChargingSessions, BatteryHealth, OtaStatus, DiagnosticsAlerts)
+  val all: Seq[TelemetryJob] = Seq(ChargingSessions, BatteryHealth, OtaStatus, DiagnosticsAlerts, CabinClimate)
 
   def byName(name: String): TelemetryJob =
     all.find(_.name == name).getOrElse(sys.error(s"unknown job '$name', expected one of ${all.map(_.name).mkString(", ")}"))
