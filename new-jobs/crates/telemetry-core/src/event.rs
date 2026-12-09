@@ -29,6 +29,10 @@ pub struct RawEvent {
     pub dtc_code: Option<String>,
     pub severity: Option<i32>,
     pub ecu: Option<String>,
+    // hvac
+    pub cabin_temp_c: Option<f64>,
+    pub outside_temp_c: Option<f64>,
+    pub hvac_kw: Option<f64>,
 }
 
 /// The fields every job requires, validated.
@@ -93,6 +97,13 @@ mod tests {
         assert!(parse_line(&OK[..40]).is_none());
         assert!(parse_line(&OK.replace("1.5", "\"n/a\"")).is_none());
         assert!(parse_line(&OK.replace("1000", "\"2026-11-01T00:00:00Z\"")).is_none());
+    }
+
+    #[test]
+    fn rejects_wrongly_typed_hvac_fields() {
+        let hvac = r#"{"event_id":"h1","vin":"V1","event_type":"hvac","event_ts":1,"ingest_ts":1,"lat":1.0,"lon":1.0,"cabin_temp_c":21.5,"outside_temp_c":-3.0,"hvac_kw":2.5}"#;
+        assert_eq!(parse_line(hvac).expect("valid line").hvac_kw, Some(2.5));
+        assert!(parse_line(&hvac.replace("2.5", "\"n/a\"")).is_none());
     }
 
     #[test]
