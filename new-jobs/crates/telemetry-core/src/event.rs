@@ -29,6 +29,10 @@ pub struct RawEvent {
     pub dtc_code: Option<String>,
     pub severity: Option<i32>,
     pub ecu: Option<String>,
+    // hvac
+    pub cabin_temp_c: Option<f64>,
+    pub outside_temp_c: Option<f64>,
+    pub hvac_kw: Option<f64>,
 }
 
 /// The fields every job requires, validated.

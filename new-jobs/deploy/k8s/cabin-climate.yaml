@@ -1,0 +1,32 @@
+# Deployment for the cabin-climate stream processor.
+# The Kafka source/sink adapter is provided by the platform runtime; in this mock repo the
+# binary reads events on stdin and writes results on stdout.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cabin-climate
+  namespace: telemetry
+  labels: { app.kubernetes.io/name: cabin-climate, app.kubernetes.io/part-of: telemetry-pipeline }
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app.kubernetes.io/name: cabin-climate }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: cabin-climate, app.kubernetes.io/part-of: telemetry-pipeline }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: job
+          image: telemetry/cabin-climate:latest
+          args: ["--input", "-", "--output", "-"]
+          env:
+            - { name: KAFKA_BOOTSTRAP, value: "kafka.telemetry.svc:9092" }
+            - { name: KAFKA_INPUT_TOPIC, value: "vehicle-telemetry" }
+            - { name: KAFKA_OUTPUT_TOPIC, value: "cabin-climate.v1" }
+            - { name: KAFKA_CONSUMER_GROUP, value: "cabin-climate" }
+            - { name: KAFKA_ISOLATION_LEVEL, value: "read_committed" }
+          resources:
+            requests: { cpu: 250m, memory: 128Mi }
+            limits: { cpu: "1", memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
