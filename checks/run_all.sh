@@ -17,6 +17,7 @@ run "Tests"            bash -c "cd new-jobs && cargo test --workspace --locked"
 run "Job inventory"    python3 checks/job_inventory.py
 run "Results match"    python3 checks/compare_results.py
 run "Privacy"          python3 checks/privacy_scan.py
+run "Cost & performance" python3 checks/cost_performance.py
 run "Protected files"  python3 checks/protected_paths.py "${BASE_REF:-origin/main}"
 
 echo

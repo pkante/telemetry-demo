@@ -1,0 +1,48 @@
+{
+  "prices": {
+    "source": "AWS Fargate on-demand list price, Linux/x86, us-east-1 (illustrative)",
+    "usd_per_vcpu_hour": 0.04048,
+    "usd_per_gb_hour": 0.004445
+  },
+  "gates": {
+    "max_cost_vs_legacy": 0.5,
+    "max_memory_vs_legacy": 1.0,
+    "max_time_vs_legacy": 1.0
+  },
+  "measured": "2026-12-09",
+  "host": "x86_64, 8 vCPU",
+  "engine": "Spark 3.5.1 local[4], JVM -Xmx2g",
+  "benchmark_events": 1104600,
+  "legacy": {
+    "charging_sessions": {
+      "startup_s": 4.74,
+      "wall_s": 4.65,
+      "cpu_s": 23.86,
+      "peak_mb": 1378
+    },
+    "battery_health": {
+      "startup_s": 4.6,
+      "wall_s": 5.63,
+      "cpu_s": 30.22,
+      "peak_mb": 1478
+    },
+    "ota_status": {
+      "startup_s": 4.15,
+      "wall_s": 4.03,
+      "cpu_s": 19.45,
+      "peak_mb": 1353
+    },
+    "diagnostics_alerts": {
+      "startup_s": 4.52,
+      "wall_s": 4.07,
+      "cpu_s": 21.17,
+      "peak_mb": 1349
+    },
+    "cabin_climate": {
+      "startup_s": 4.58,
+      "wall_s": 4.41,
+      "cpu_s": 22.1,
+      "peak_mb": 1365
+    }
+  }
+}
